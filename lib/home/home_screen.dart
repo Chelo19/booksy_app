@@ -1,52 +1,30 @@
 import 'package:booksy_app/models/book.model.dart';
 import 'package:booksy_app/book_details/book_details_screen.dart';
+import 'package:booksy_app/services/books_service.dart';
 import 'package:flutter/material.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   HomeScreen({super.key});
 
-  final List<Book> _books = [
-    Book(
-      id: 1,
-      title: 'Book 1 test long title this is a long title testing',
-      author: 'Author 1',
-      description:
-          'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas fermentum et urna eu congue. Praesent laoreet ex vitae nunc rutrum rhoncus. Aenean vitae leo ut justo convallis bibendum a ut ex. Vestibulum ac risus et nunc condimentum feugiat nec sit amet ante. Maecenas dictum ut quam non vehicula. Duis interdum ex quis diam tempor, vel facilisis ligula ultrices. Nullam efficitur arcu ut aliquet dapibus. Proin euismod nunc non dolor bibendum vehicula. Aenean orci lectus, facilisis at iaculis non, feugiat nec lorem. Integer auctor eros ut ex malesuada, nec tristique ipsum dignissim. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas fermentum et urna eu congue. Praesent laoreet ex vitae nunc rutrum rhoncus. Aenean vitae leo ut justo convallis bibendum a ut ex. Vestibulum ac risus et nunc condimentum feugiat nec sit amet ante. Maecenas dictum ut quam non vehicula. Duis interdum ex quis diam tempor, vel facilisis ligula ultrices. Nullam efficitur arcu ut aliquet dapibus. Proin euismod nunc non dolor bibendum vehicula. Aenean orci lectus, facilisis at iaculis non, feugiat nec lorem. Integer auctor eros ut ex malesuada, nec tristique ipsum dignissim.',
-      coverUrl: 'assets/images/book1.jpg',
-    ),
-    Book(
-      id: 2,
-      title: 'Book 2',
-      author: 'Author 2',
-      description:
-          'Etiam finibus malesuada lectus. Donec varius risus nulla, scelerisque mollis ante pretium nec. Pellentesque placerat lorem accumsan varius rhoncus. Nullam laoreet lectus dui, eget semper ante fringilla a. Aliquam ac massa id velit consectetur pretium eu a diam. Fusce tincidunt dolor id lobortis rhoncus. Phasellus quis feugiat justo.',
-      coverUrl: 'assets/images/book2.jpg',
-    ),
-    Book(
-      id: 3,
-      title: 'Book 3',
-      author: 'Author 3',
-      description:
-          'Nunc ullamcorper risus vitae rutrum pulvinar. Aenean id faucibus erat.',
-      coverUrl: 'assets/images/book3.jpg',
-    ),
-    Book(
-      id: 4,
-      title: 'Book 4',
-      author: 'Author 4',
-      description:
-          'Nunc ullamcorper risus vitae rutrum pulvinar. Aenean id faucibus erat.',
-      coverUrl: 'assets/images/book4.jpg',
-    ),
-    Book(
-      id: 5,
-      title: 'Book 5',
-      author: 'Author 5',
-      description:
-          'Nunc ullamcorper risus vitae rutrum pulvinar. Aenean id faucibus erat.',
-      coverUrl: 'assets/images/book5.jpg',
-    ),
-  ];
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  List<Book> _books = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _getLastBooks();
+  }
+
+  void _getLastBooks() async {
+    var lastBooks = await BooksService().getLastBooks();
+    setState(() {
+      _books = lastBooks;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,13 +51,20 @@ class BookList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      itemCount: bookList.length,
-      itemBuilder: (context, index) {
-        return ListItemBook(book: bookList[index]);
-      },
-    );
+
+    if (bookList.isEmpty) {
+      return Center(
+        child: CircularProgressIndicator(),
+      );
+    } else {
+      return ListView.builder(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: bookList.length,
+        itemBuilder: (context, index) {
+          return ListItemBook(book: bookList[index]);
+        },
+      );
+    }
   }
 }
 

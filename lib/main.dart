@@ -1,7 +1,9 @@
 import 'package:booksy_app/bookshelf/bookshelf_screen.dart';
 import 'package:booksy_app/categories/categories_screen.dart';
 import 'package:booksy_app/home/home_screen.dart';
+import 'package:booksy_app/state.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 void main() {
   runApp(const BooksyApp());
@@ -13,13 +15,16 @@ class BooksyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return BlocProvider(
+      create: (_) => BookshelfBloc(BookshelfState([])),
+      child: MaterialApp(
       title: 'Booksy',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
       ),
-      home: const BottomNavigationWidget(),
-    );
+      // home: const BottomNavigationWidget(),
+      home: BottomNavigationWidget(),
+    ));
   }
 }
 
@@ -54,10 +59,7 @@ class _BottomNavigationWidgetState extends State<BottomNavigationWidget> {
             icon: Icon(Icons.local_library),
             label: 'Library',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.book),
-            label: 'Bookshelf',
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.book), label: 'Bookshelf'),
         ],
       ),
       body: _sections[_selectedIndex],
